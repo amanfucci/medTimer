@@ -33,11 +33,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.futsch1.medtimer.core.common.helpers.DoseAmountParser
 import com.futsch1.medtimer.core.common.helpers.MedicineHelper
+import com.futsch1.medtimer.core.common.helpers.isNumericQuantityInput
+import com.futsch1.medtimer.core.common.helpers.parseNumericQuantity
 import com.futsch1.medtimer.core.ui.R
 import com.futsch1.medtimer.core.ui.preview.MedTimerPreview
 import com.futsch1.medtimer.core.ui.theme.MedTimerTheme
@@ -75,17 +78,22 @@ fun EditTextButton(
     onConfirm: (String) -> Unit,
     modifier: Modifier = Modifier,
     showStockEffect: Boolean = false,
+    unit: String? = null,
+    inputValue: String = value,
+    allowUnspecified: Boolean = false,
 ) {
     var showDialog by rememberSaveable { mutableStateOf(false) }
     EditValueButton(label = label, value = value, onClick = { showDialog = true }, modifier = modifier)
     if (showDialog) {
         EditTextDialog(
             label = label,
-            initialValue = value,
+            initialValue = inputValue,
             showStockEffect = showStockEffect,
+            unit = unit,
+            allowUnspecified = allowUnspecified,
             onDismiss = { showDialog = false },
             onConfirm = {
-                if (it != value) onConfirm(it)
+                if (it != inputValue) onConfirm(it)
                 showDialog = false
             },
         )
@@ -97,6 +105,8 @@ private fun EditTextDialog(
     label: String,
     initialValue: String,
     showStockEffect: Boolean,
+    unit: String?,
+    allowUnspecified: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (String) -> Unit,
 ) {
@@ -106,6 +116,8 @@ private fun EditTextDialog(
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { focusRequester.requestFocus() }
 
+    val quantity = if (unit == null) null else parseNumericQuantity(draft.text)
+    val invalid = unit != null && quantity == null && !(allowUnspecified && draft.text.isEmpty())
     AlertDialog(
         modifier = Modifier.testTag(EditMedicineTestTags.EDIT_VALUE_DIALOG),
         onDismissRequest = onDismiss,
@@ -117,25 +129,36 @@ private fun EditTextDialog(
             ) {
                 OutlinedTextField(
                     value = draft,
-                    onValueChange = { draft = it },
+                    onValueChange = {
+                        if (unit == null || isNumericQuantityInput(it.text)) draft = it
+                    },
                     label = { Text(label) },
+                    suffix = unit?.takeIf(String::isNotEmpty)?.let { { Text(it) } },
+                    isError = invalid,
                     singleLine = true,
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(focusRequester)
                         .testTag(EditMedicineTestTags.EDIT_VALUE_INPUT),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { onConfirm(draft.text) }),
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done,
+                        keyboardType = if (unit == null) KeyboardType.Text else KeyboardType.Decimal,
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { if (!invalid) onConfirm(draft.text) }),
                 )
                 if (showStockEffect) {
-                    val dose = DoseAmountParser.parse(draft.text)
+                    val formatted = if (unit != null) {
+                        quantity?.let { MedicineHelper.formatTrackedQuantity(it, unit) }
+                    } else {
+                        DoseAmountParser.parse(draft.text)?.let { MedicineHelper.formatAmount(it.amount, it.unit) }
+                    }
                     Text(
-                        text = if (dose == null) {
+                        text = if (formatted == null) {
                             stringResource(R.string.stock_decrement_unreadable)
                         } else {
                             stringResource(
                                 R.string.stock_decrement_preview,
-                                MedicineHelper.formatAmount(dose.amount, dose.unit),
+                                formatted,
                             )
                         },
                         style = MaterialTheme.typography.bodySmall,
@@ -143,7 +166,7 @@ private fun EditTextDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(draft.text) }) { Text(stringResource(R.string.ok)) } },
+        confirmButton = { TextButton(enabled = !invalid, onClick = { onConfirm(draft.text) }) { Text(stringResource(R.string.ok)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

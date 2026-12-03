@@ -1,6 +1,10 @@
 package com.futsch1.medtimer.feature.ui.overview
 
+import com.futsch1.medtimer.core.domain.model.MedicineTracking
 import com.futsch1.medtimer.core.domain.model.ReminderEvent
+import com.futsch1.medtimer.core.domain.model.SubstanceStrength
+import com.futsch1.medtimer.core.domain.model.TrackedDose
+import com.futsch1.medtimer.core.domain.model.TrackingMode
 import com.futsch1.medtimer.core.domain.repository.MedicineRepository
 import com.futsch1.medtimer.core.domain.repository.ReminderEventRepository
 import com.futsch1.medtimer.core.domain.repository.ReminderRepository
@@ -44,6 +48,37 @@ class VariableAmountHandlerTest {
         verify(reminderEventRepository).update(captor.capture())
         assertEquals("2", captor.firstValue.amount)
         verify(commandBus).markReminderEvents(listOf(EVENT_ID), ReminderEvent.ReminderStatus.TAKEN)
+    }
+
+    @Test
+    fun `substance mode accepts a number in the fixed unit and rejects typed units`() = runTest {
+        val tracking = MedicineTracking(TrackingMode.DOSAGE, "pill", listOf(SubstanceStrength("X", 45.0, "mg")))
+        whenever(reminderEventRepository.fetch(EVENT_ID)).thenReturn(
+            event(ReminderEvent.ReminderStatus.RAISED).copy(trackedDose = TrackedDose(tracking, null)),
+        )
+
+        handler.confirmAmount(EVENT_ID, "90 mg")
+        handler.confirmAmount(EVENT_ID, "2 pills")
+        verify(reminderEventRepository, never()).update(any())
+        verify(commandBus, never()).markReminderEvents(any(), any())
+
+        handler.confirmAmount(EVENT_ID, "90")
+        val captor = argumentCaptor<ReminderEvent>()
+        verify(reminderEventRepository).update(captor.capture())
+        assertEquals("90 mg", captor.firstValue.amount)
+        assertEquals(2.0, captor.firstValue.trackedDose?.units ?: -1.0, 0.0)
+    }
+
+    @Test
+    fun `legacy variable dose rejects a changed unit and keeps the recorded unit`() = runTest {
+        val open = event(ReminderEvent.ReminderStatus.RAISED).copy(amount = "1 cap", stockUnit = "mg")
+        whenever(reminderEventRepository.fetch(EVENT_ID)).thenReturn(open)
+
+        handler.confirmAmount(EVENT_ID, "90 mg")
+        verify(reminderEventRepository, never()).update(any())
+
+        handler.confirmAmount(EVENT_ID, "2")
+        verify(reminderEventRepository).update(open.copy(amount = "2 cap"))
     }
 
     @Test

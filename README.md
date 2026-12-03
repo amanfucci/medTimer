@@ -2,11 +2,11 @@
 
 This is **amanfucci/medTimer**, a divergent fork of Florian Fetz’s open-source Android medication reminder app. The fork adds stock forecasting and refill actions, medicine and substance tracking, symptom logging, and new Analysis charts.
 
-The preview source lives on **`1925-overview-stocks`**. The fork publishes its own debug prereleases from that branch. Upstream store listings distribute the original app. [Fork source](https://github.com/amanfucci/medTimer/tree/1925-overview-stocks) · [Compare with upstream](https://github.com/Futsch1/medTimer/compare/main...amanfucci:medTimer:1925-overview-stocks) · [Upstream MedTimer](https://github.com/Futsch1/medTimer)
+The fork maintains the stock, symptom and analysis features on **`main`**. The original feature history is on `1925-overview-stocks`. The fork publishes debug prereleases. Upstream store listings distribute the original app. [Fork source](https://github.com/amanfucci/medTimer/tree/main) · [Compare with upstream](https://github.com/Futsch1/medTimer/compare/main...amanfucci:medTimer:main) · [Upstream MedTimer](https://github.com/Futsch1/medTimer)
 
 ## Install the fork
 
-**Debug preview 6** runs on Android 9 (API 28) or later. Choose the APK for your device.
+Find the newest debug build and its signing information under [GitHub releases](https://github.com/amanfucci/medTimer/releases). **Debug preview 6** runs on Android 9 (API 28) or later. Choose the APK for your device.
 
 | APK | Variant |
 | --- | --- |
@@ -83,7 +83,7 @@ OpenAI Codex contributed substantially to this fork. It helped implement the fea
 
 ## Build and verify
 
-Check out the preview branch or a release tag. The project uses Kotlin, JDK 21, and the Android SDK specified in the Gradle configuration.
+Check out `main` or a release tag. The project uses Kotlin, JDK 21, and the Android SDK specified in the Gradle configuration.
 
 ```bash
 git clone --branch 1925-overview-stocks https://github.com/amanfucci/medTimer.git

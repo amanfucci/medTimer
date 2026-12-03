@@ -134,6 +134,38 @@
     </navigation>
 
     <navigation
+        android:id="@+id/stocksTab"
+        android:label="@string/tab_stocks"
+        app:startDestination="@id/stocksFragment">
+        <fragment
+            android:id="@+id/stocksFragment"
+            android:name="com.futsch1.medtimer.feature.ui.stocks.StocksFragment"
+            android:label="@string/tab_stocks">
+            <action
+                android:id="@+id/action_stocksFragment_to_stocksStockSettingsFragment"
+                app:destination="@id/stocksStockSettingsFragment" />
+        </fragment>
+        <fragment
+            android:id="@+id/stocksStockSettingsFragment"
+            android:name="com.futsch1.medtimer.feature.ui.medicine.medicineSettings.StockSettingsFragment"
+            android:label="@string/medicine_stock_settings">
+            <argument
+                android:name="medicineId"
+                app:argType="integer" />
+        </fragment>
+    </navigation>
+
+    <navigation
+        android:id="@+id/symptomsTab"
+        android:label="@string/symptoms"
+        app:startDestination="@id/symptomsFragment">
+        <fragment
+            android:id="@+id/symptomsFragment"
+            android:name="com.futsch1.medtimer.feature.ui.symptoms.SymptomsFragment"
+            android:label="@string/symptoms" />
+    </navigation>
+
+    <navigation
         android:id="@+id/statisticsTab"
         android:label="@string/analysis"
         app:startDestination="@id/statisticsFragment">

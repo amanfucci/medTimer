@@ -42,6 +42,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
+import com.futsch1.medtimer.core.common.helpers.MedicineHelper
+import com.futsch1.medtimer.core.common.helpers.isNumericQuantityInput
+import com.futsch1.medtimer.core.common.helpers.parseNumericQuantity
+import com.futsch1.medtimer.core.common.helpers.parseQuantity
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -253,11 +259,22 @@ private fun ColumnScope.DoseStepContent(
         }
 
         ManualDoseStep.AMOUNT -> {
-            SectionLabel(R.string.amount)
+            SectionLabel(R.string.dose)
             OutlinedButton(onClick = { onSelectAmount("") }, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.no_amount))
             }
-            CustomButton(R.string.amount, Modifier.fillMaxWidth(), onEntered = onSelectAmount)
+            val medicine = state.selectedMedicine?.medicine
+            val tracking = medicine?.tracking
+            val unit = medicine?.let(MedicineHelper::getUnit)?.takeIf(String::isNotBlank)
+            CustomButton(
+                R.string.dose,
+                Modifier.fillMaxWidth(),
+                unit = unit,
+                isValidAmount = unit?.let {
+                    { text -> if (tracking == null) parseNumericQuantity(text) != null else tracking.parseQuantity(text) != null }
+                },
+                onEntered = onSelectAmount,
+            )
             AmountList(
                 amounts = state.amounts,
                 modifier = Modifier.weight(1f, fill = false),
@@ -313,7 +330,7 @@ private fun Header(state: ManualDoseState, modifier: Modifier = Modifier, onStep
 @Composable
 private fun headerStepLabel(step: ManualDoseStep): String = when (step) {
     ManualDoseStep.MEDICINE -> stringResource(R.string.medicine)
-    ManualDoseStep.AMOUNT -> stringResource(R.string.amount)
+    ManualDoseStep.AMOUNT -> stringResource(R.string.dose)
     ManualDoseStep.TIME -> stringResource(R.string.time)
 }
 
@@ -519,6 +536,8 @@ fun CustomButton(
     @StringRes text: Int,
     modifier: Modifier = Modifier,
     requireNonBlank: Boolean = false,
+    unit: String? = null,
+    isValidAmount: ((String) -> Boolean)? = null,
     onEntered: (String) -> Unit,
 ) {
     var showDialog by remember { mutableStateOf(false) }
@@ -538,14 +557,22 @@ fun CustomButton(
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     OutlinedTextField(
                         value = value,
-                        onValueChange = { value = it; showError = false },
+                        onValueChange = {
+                            if (unit == null || isNumericQuantityInput(it)) {
+                                value = it
+                                showError = false
+                            }
+                        },
                         label = { Text(stringResource(text)) },
+                        suffix = unit?.let { { Text(it) } },
+                        keyboardOptions = if (unit == null) KeyboardOptions.Default else KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        singleLine = unit != null,
                         isError = showError,
                         modifier = Modifier.testTag(ManualDoseTestTags.CUSTOM_INPUT),
                     )
                     if (showError) {
                         Text(
-                            text = stringResource(R.string.medicine_name_required),
+                            text = stringResource(if (isValidAmount == null) R.string.medicine_name_required else R.string.invalid_input),
                             color = MaterialTheme.colorScheme.error,
                             modifier = Modifier.testTag(ManualDoseTestTags.CUSTOM_ERROR),
                         )
@@ -557,7 +584,7 @@ fun CustomButton(
                     modifier = Modifier.testTag(ManualDoseTestTags.CUSTOM_CONFIRM),
                     onClick = {
                         val entered = value.trim()
-                        if (requireNonBlank && entered.isEmpty()) {
+                        if (requireNonBlank && entered.isEmpty() || isValidAmount?.invoke(entered) == false) {
                             showError = true
                         } else {
                             onEntered(entered)

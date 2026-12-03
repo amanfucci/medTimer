@@ -1,9 +1,12 @@
 package com.futsch1.medtimer.feature.ui.overview.model
 
-import com.futsch1.medtimer.core.common.helpers.DoseAmountParser
+import com.futsch1.medtimer.core.common.helpers.displayTracking
+import com.futsch1.medtimer.core.common.helpers.formatUnits
+import com.futsch1.medtimer.core.common.helpers.inventoryAmount
 import com.futsch1.medtimer.core.common.time.TimeAccess
 import com.futsch1.medtimer.core.datastore.PersistentDataDataSource
 import com.futsch1.medtimer.core.datastore.PreferencesDataSource
+import com.futsch1.medtimer.core.domain.model.Medicine
 import com.futsch1.medtimer.core.domain.model.ReminderEvent
 import com.futsch1.medtimer.core.domain.model.ReminderType
 import dagger.assisted.Assisted
@@ -15,25 +18,38 @@ class PastReminderEvent @AssistedInject constructor(
     preferencesDataSource: PreferencesDataSource,
     val persistentDataDataSource: PersistentDataDataSource,
     private val timeAccess: TimeAccess,
-    @Assisted val reminderEvent: ReminderEvent
+    @Assisted val reminderEvent: ReminderEvent,
+    @Assisted private val medicine: Medicine? = null
 ) :
     OverviewEvent(preferencesDataSource) {
 
     @AssistedFactory
     fun interface Factory {
-        fun create(reminderEvent: ReminderEvent): PastReminderEvent
+        fun create(reminderEvent: ReminderEvent, medicine: Medicine?): PastReminderEvent
     }
+
+    private val tracking = reminderEvent.displayTracking(medicine?.tracking?.mode)
+
+    private val trackedUnits = reminderEvent.trackedDose?.units
 
     private val preferences = preferencesDataSource.preferences.value
 
     override val content: OverviewEventContent = OverviewEventContent(
         reminderType = reminderEvent.reminderType,
         time = reminderEvent.remindedTimestamp.takeIf { preferences.showRemindedTimeInOverview },
-        medicineName = reminderEvent.medicineName,
-        dose = reminderEvent.amount,
-        takenTime = takenTime(reminderEvent),
+        medicineName = medicine?.let { it.name + CYCLE_SUFFIX.find(reminderEvent.medicineName)?.value.orEmpty() } ?: reminderEvent.medicineName,
+        dose = when {
+            tracking != null && reminderEvent.reminderType == ReminderType.REFILL && reminderEvent.stockBefore >= 0 ->
+                "${tracking.formatUnits(reminderEvent.stockBefore)} ➡ ${tracking.formatUnits(reminderEvent.stockAfter)}"
+            tracking != null && trackedUnits != null -> tracking.formatUnits(trackedUnits)
+            else -> reminderEvent.amount
+        },
+        takenTime = takenTime(reminderEvent).takeIf { preferences.showTakenTimeInOverview },
         interval = interval(reminderEvent),
-        stock = stockChange(reminderEvent).takeIf { preferences.showStockChangesInOverview },
+        stock = stockChange(reminderEvent).takeUnless { reminderEvent.reminderType == ReminderType.REFILL }?.let { change ->
+            if (tracking == null || change.before < 0 || change.after < 0) change
+            else StockChange(tracking.displayAmount(change.before), tracking.displayAmount(change.after), tracking.displayUnit)
+        }.takeIf { preferences.showStockChangesInOverview },
         useRelativeTime = preferences.useRelativeDateTime,
     )
 
@@ -42,9 +58,9 @@ class PastReminderEvent @AssistedInject constructor(
     override val timestamp: Long
         get() = reminderEvent.remindedTimestamp.epochSecond
     override val icon: Int
-        get() = reminderEvent.iconId
+        get() = medicine?.iconId ?: reminderEvent.iconId
     override val color: Int?
-        get() = if (reminderEvent.useColor) reminderEvent.color else null
+        get() = if (medicine == null) reminderEvent.color.takeIf { reminderEvent.useColor } else medicine.color.takeIf { medicine.useColor }
     override val state: OverviewState
         get() = mapReminderEventState(reminderEvent)
     override val reminderId: Int
@@ -52,10 +68,15 @@ class PastReminderEvent @AssistedInject constructor(
     override val cannotSkipMedicine: Boolean
         get() = reminderEvent.cannotBeSkipped
 
+    override val takenTimestamp: Long?
+        get() = takenTime(reminderEvent)?.epochSecond.takeIf { reminderEvent.status == ReminderEvent.ReminderStatus.TAKEN }
+
     private fun takenTime(reminderEvent: ReminderEvent) =
-        reminderEvent.processedTimestamp.takeIf {
-            it.epochSecond != 0L && reminderEvent.isTaken && preferences.showTakenTimeInOverview
-        }
+        reminderEvent.processedTimestamp.takeIf { it.epochSecond != 0L && reminderEvent.isTaken }
+
+    private companion object {
+        val CYCLE_SUFFIX = Regex(""" \(\d+/\d+\)$""")
+    }
 
     private fun interval(reminderEvent: ReminderEvent): Duration? {
         val lastIntervalMinutes = reminderEvent.lastIntervalReminderTimeInMinutes
@@ -86,7 +107,7 @@ class PastReminderEvent @AssistedInject constructor(
             return null
         }
 
-        val amount = DoseAmountParser.parseAmount(reminderEvent.amount) ?: return null
+        val amount = reminderEvent.inventoryAmount(null) ?: return null
         return StockChange(
             reminderEvent.stockBefore,
             (reminderEvent.stockBefore - amount).coerceAtLeast(0.0),

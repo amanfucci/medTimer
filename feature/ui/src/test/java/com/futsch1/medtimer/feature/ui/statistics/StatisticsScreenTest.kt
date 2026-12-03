@@ -49,10 +49,11 @@ class StatisticsScreenTest {
         setScreen(tableState())
 
         // Chips are icon-only; their localized labels are exposed as icon content descriptions.
-        composeTestRule.onNodeWithContentDescription("Analysis").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Time from reminder to dose (minutes)").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Tabular view").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Calendar").assertIsDisplayed()
         composeTestRule.onNodeWithContentDescription("Levels").assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription("Symptoms").assertIsDisplayed()
     }
 
     @Test
@@ -74,7 +75,7 @@ class StatisticsScreenTest {
         // be in the Robolectric viewport but IS in the semantic tree and that's sufficient.
         assertTrue(composeTestRule.onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty())
         assertTrue(composeTestRule.onAllNodes(hasText("Name")).fetchSemanticsNodes().isNotEmpty())
-        assertTrue(composeTestRule.onAllNodes(hasText("Dosage")).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(composeTestRule.onAllNodes(hasText("Dose")).fetchSemanticsNodes().isNotEmpty())
         assertTrue(composeTestRule.onAllNodes(hasText("Reminded")).fetchSemanticsNodes().isNotEmpty())
     }
 

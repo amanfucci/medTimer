@@ -179,7 +179,7 @@ private fun ReminderDetailsFields(
     when (type) {
         ReminderType.OUT_OF_STOCK -> StockReminderFields(medicineUnit, state, draft, onDraftChange)
         ReminderType.EXPIRATION_DATE -> ExpirationReminderFields(state, draft, onDraftChange)
-        else -> ScheduledReminderFields(type, showStockEffect, state, draft, onDraftChange)
+        else -> ScheduledReminderFields(type, showStockEffect, medicineUnit, state, draft, onDraftChange)
     }
     if (state.invalid) Text(stringResource(CoreUiR.string.invalid_input), color = MaterialTheme.colorScheme.error)
 }
@@ -193,7 +193,9 @@ private fun StockReminderFields(
 ) {
     EditTextButton(
         label = stringResource(CoreUiR.string.reminder_threshold),
-        value = "${draft.threshold} $medicineUnit",
+        value = listOf(draft.threshold, medicineUnit).filter(String::isNotBlank).joinToString(" "),
+        unit = medicineUnit,
+        inputValue = draft.threshold,
         onConfirm = { onDraftChange(draft.copy(threshold = it)) },
         modifier = Modifier.fillMaxWidth(),
     )
@@ -255,13 +257,19 @@ private fun ExpirationReminderFields(
 private fun ScheduledReminderFields(
     type: ReminderType,
     showStockEffect: Boolean,
+    medicineUnit: String,
     state: NewReminderState,
     draft: NewReminderDraft,
     onDraftChange: (NewReminderDraft) -> Unit,
 ) {
+    val unit = medicineUnit.ifBlank { null }
+    val input = if (unit != null && draft.amount == "?") "" else draft.amount
     EditTextButton(
-        label = stringResource(CoreUiR.string.dosage),
-        value = draft.amount,
+        label = stringResource(CoreUiR.string.dose),
+        value = if (input.isNotEmpty() && unit != null) "$input $unit" else draft.amount,
+        inputValue = input,
+        unit = unit,
+        allowUnspecified = true,
         onConfirm = { onDraftChange(draft.copy(amount = it)) },
         modifier = Modifier.fillMaxWidth(),
         showStockEffect = showStockEffect,

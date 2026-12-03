@@ -62,6 +62,8 @@ private fun KeepFocusedViewAboveKeyboard() {
 object NavTestTags {
     const val OVERVIEW = "nav_overview"
     const val MEDICINES = "nav_medicines"
+    const val STOCKS = "nav_stocks"
+    const val SYMPTOMS = "nav_symptoms"
     const val STATISTICS = "nav_statistics"
 }
 
@@ -101,6 +103,20 @@ private val NAV_ITEMS = listOf(
         CoreUiR.string.tab_medicine,
         CoreUiR.string.medicines_tab_description,
         NavTestTags.MEDICINES
+    ),
+    TopLevelNavItem(
+        FeatureUiR.id.stocksTab,
+        CoreUiR.drawable.box_arrow_in_down,
+        CoreUiR.string.tab_stocks,
+        CoreUiR.string.stocks_tab_description,
+        NavTestTags.STOCKS
+    ),
+    TopLevelNavItem(
+        FeatureUiR.id.symptomsTab,
+        CoreUiR.drawable.clipboard_plus,
+        CoreUiR.string.symptoms,
+        CoreUiR.string.symptoms,
+        NavTestTags.SYMPTOMS,
     ),
     TopLevelNavItem(
         FeatureUiR.id.statisticsTab,

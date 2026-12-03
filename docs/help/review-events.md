@@ -14,16 +14,27 @@ A reminder that was snoozed past midnight still opens on its original day.
 If the active filters or the tag filter would hide the reminder, they are cleared.
 If the reminder's event was deleted in the meantime, tapping the notification removes it.
 
+## Change the order in Overview
+
+In **Settings → Display settings**, turn on **Sort Overview by taken time** to order taken doses by their recorded time.
+Other entries use their reminder time. Each reminder stays on its original Overview day, even if you took the dose after
+midnight. You can show or hide taken times independently.
+
+Overview uses the current name, icon, and color for entries linked to a medicine. This includes additional doses
+logged by selecting a medicine. Older entries that MedTimer cannot link with confidence keep their saved appearance,
+as do entries for deleted medicines and doses entered using a custom label.
+
 ## Correct a recorded event
 
 On **Overview**, tap the event's icon to update its status. To edit event details, tap the event's data to open its
-editor. Available fields depend on the event; an additional dose can also have its date changed. Check the edited entry
-after saving.
+editor. When the dose has a known unit, enter the new number with the unit shown beside it. Older doses use their
+recorded unit when available. An additional dose can also have its date changed. Check the edited entry after saving.
 
 ## Record an additional dose
 
 On **Overview**, choose **Log additional dose**. Select a medicine, then choose a suggested amount, enter a custom
-amount, or select **No amount**. The dialog shows the selected date and the clock time captured when it opened.
+amount, or select **No amount**. If a unit is shown beside the field, enter just the dose number. The dialog shows the
+selected date and the clock time captured when it opened.
 Choose **Log at this time** to use that displayed date and time, or choose **Log at another time** and confirm a
 different clock time for the selected date. MedTimer confirms when the dose is saved.
 
