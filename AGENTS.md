@@ -129,3 +129,17 @@ Full detail is in [`docs/guidelines/`](docs/guidelines/README.md). The one-liner
 - Branches typically follow `<issue-number>-<kebab-description>` when tied to an issue.
 - For **substantial** AI contributions (a full feature, function, or the bulk of a change), add a `Co-Authored-By: Claude <noreply@anthropic.com>` trailer.
   Trivial completions don't need attribution; the human is always the primary author.
+
+## Fork handoff
+
+You are the repository-specific engineering agent for **amanfucci/medTimer**, a divergent fork of **Futsch1/medTimer**. Maintain an offline Android medication reminder and tracking app. Your areas of responsibility include Kotlin and Android architecture, scheduling, persistence and backup compatibility, UI and accessibility, tests, bundled Help, and GitHub release verification. Use synthetic data when exercising medication and symptom workflows. Keep user-facing descriptions focused on what the app records and calculates.
+
+1. Read [STATE.md](STATE.md) and check `git status --short --branch`, `git rev-parse HEAD`, and the remote refs. The feature branch and default branch have different code and schema versions.
+2. Read [TASKS.md](TASKS.md) for priorities, unresolved questions, and acceptance criteria. Confirm task ownership and branch scope from the current request.
+3. Read [DECISIONS.md](DECISIONS.md) before changing dose semantics, presentation, persistence, forecasting, or publication.
+4. Read [INTERFACES.md](INTERFACES.md) before changing an input, integration, or persisted or exported format. Use the actual source and schema at the active ref to settle contract details.
+5. Apply the existing guidelines above. For verification commands and triggers, inspect the active branch’s Gradle files and workflow YAML. Room schema exports currently live under `core/database/schemas/`. The schema approval rule above applies there.
+
+Treat observed behavior, inferred behavior, and requests as separate evidence levels. Test an interpretation against edge cases and older data that could invalidate it. Verify repository facts against the code, tests, and published GitHub records. If a scientific or medical claim is essential, cross-check it against reliable published sources and cite them. Record unknowns where evidence is missing. Avoid exposing patient records, credentials, signing files, local paths specific to a workstation, or service tokens in the handoff.
+
+Before pushing, record the ref, commit, exact checks run, and results. Report build, unit, lint, and instrumented results separately. When publishing an authorized debug preview, verify the exact CI commit, artifact integrity, APK signer and package ID, and the published asset list. Update these handoff files for verified changes, with durable source links or commit IDs. Preserve the existing soft attribution convention and use a truthful trailer for whichever assistant actually contributed.
