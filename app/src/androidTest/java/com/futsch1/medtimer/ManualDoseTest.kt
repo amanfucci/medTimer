@@ -123,7 +123,7 @@ class ManualDoseTest : MedTimerTestBase() {
         eventEditor.forEvent(0) {
             assertNameDoesNotContain("Test (1 pill)")
             assertName("Test")
-            assertAmount("1 pill")
+            assertAmountWithUnit("1", "pill")
         }
 
         // Check that re-raise is not shown

@@ -1,10 +1,16 @@
 package com.futsch1.medtimer.robots
 
+import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertContains
 import com.adevinta.android.barista.assertion.BaristaVisibilityAssertions.assertNotContains
 import com.adevinta.android.barista.interaction.BaristaClickInteractions.clickOn
 import com.adevinta.android.barista.interaction.BaristaEditTextInteractions.writeTo
+import com.google.android.material.textfield.TextInputLayout
+import org.junit.Assert.assertEquals
 
 /** The editor behind an Overview event: its name, amount, timestamps, state and notes. */
 class EventEditorRobot(private val overview: OverviewRobot) {
@@ -28,6 +34,14 @@ class EventEditorRobot(private val overview: OverviewRobot) {
     fun assertNameDoesNotContain(text: String) = assertNotContains(NAME, text)
 
     fun assertAmount(expected: String) = assertContains(AMOUNT, expected)
+
+    fun assertAmountWithUnit(amount: String, unit: String) {
+        onView(withId(AMOUNT)).check(matches(withText(amount)))
+        onView(withId(com.futsch1.medtimer.feature.ui.R.id.editEventAmountLayout)).check { view, error ->
+            if (error != null) throw error
+            assertEquals(unit, (view as TextInputLayout).suffixText?.toString())
+        }
+    }
 
     fun assertNotes(expected: String) = assertContains(NOTES, expected)
 

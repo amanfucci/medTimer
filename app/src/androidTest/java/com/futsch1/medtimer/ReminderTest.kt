@@ -376,14 +376,15 @@ class ReminderTest : MedTimerTestBase() {
             overview.clickEventState(0)
             overview.clickAction(R.string.taken)
 
-            // Check if cyclic information is present
+            // Cycle information is shown in Overview independently of the editable medicine name.
+            if (cycle.shouldHaveInfo) {
+                overview.assertEventTextContains(0, "Test (1/${cycle.consecutiveDays})")
+            } else {
+                overview.assertNoEventContains("Test (")
+            }
             eventEditor.forEvent(0) {
-                if (cycle.shouldHaveInfo) {
-                    assertName(String.format("Test (1/%d)", cycle.consecutiveDays))
-                } else {
-                    assertNameDoesNotContain("Test (")
-                    assertName("Test")
-                }
+                assertNameDoesNotContain("Test (")
+                assertName("Test")
             }
 
             // Remove event
