@@ -6,14 +6,14 @@ The fork maintains the stock, symptom and analysis features on **`main`**. The o
 
 ## Install the fork
 
-Find the newest debug build and its signing information under [GitHub releases](https://github.com/amanfucci/medTimer/releases). **Debug preview 6** runs on Android 9 (API 28) or later. Choose the APK for your device.
+Get the newest published build and signing details from [GitHub releases](https://github.com/amanfucci/medTimer/releases). The fork debug builds run on Android 9 (API 28) or later.
 
 | APK | Variant |
 | --- | --- |
-| [Download FOSS](https://github.com/amanfucci/medTimer/releases/download/overview-stocks-debug-6/MedTimer-foss-debug.apk) | Runs without Google Play Services. |
-| [Download Full](https://github.com/amanfucci/medTimer/releases/download/overview-stocks-debug-6/MedTimer-full-debug.apk) | Includes Google Play Services support for location-based snooze. |
+| `MedTimer-foss-debug.apk` | Runs without Google Play Services. |
+| `MedTimer-full-debug.apk` | Includes Google Play Services support for location-based snooze. |
 
-The fork’s debug application ID is `com.futsch1.medtimer.debug`, so it can be installed alongside the upstream store app. The debug signing key changed between previews 5 and 6. To move from preview 5, export a JSON backup with medicines and events before uninstalling it. Install preview 6, then restore the backup. [Preview 6 release notes](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-6) · [All fork releases](https://github.com/amanfucci/medTimer/releases) · [Android app signing](https://developer.android.com/studio/publish/app-signing)
+The fork’s debug application ID is `com.futsch1.medtimer.debug`, so it can be installed alongside the upstream store app. The debug key has changed between previews, and a fresh CI build can use a different key. Export a JSON backup with medicines and events, and include symptoms if you use them, before replacing an installation signed with a different key. [Android app signing](https://developer.android.com/studio/publish/app-signing)
 
 ## What this fork adds
 
