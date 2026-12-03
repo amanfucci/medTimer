@@ -1,131 +1,105 @@
-[![Build](https://github.com/Futsch1/medTimer/actions/workflows/build.yml/badge.svg)](https://github.com/Futsch1/medTimer/actions/workflows/build.yml)
-[![Unit test](https://github.com/Futsch1/medTimer/actions/workflows/test.yml/badge.svg)](https://github.com/Futsch1/medTimer/actions/workflows/test.yml)
-[![Maintainability](https://qlty.sh/badges/f4b5a014-c24a-47d9-9ca8-89b806c98943/maintainability.svg)](https://qlty.sh/gh/Futsch1/projects/medTimer)
-[![Code Coverage](https://qlty.sh/gh/Futsch1/projects/medTimer/coverage.svg)](https://qlty.sh/gh/Futsch1/projects/medTimer)
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=Futsch1_medTimer&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Futsch1_medTimer)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/Futsch1/medTimer/badge)](https://scorecard.dev/viewer/?uri=github.com/Futsch1/medTimer)
-[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/9439/badge)](https://www.bestpractices.dev/projects/9439)
+# MedTimer for Android — divergent fork
 
-# MedTimer for Android
+This is **amanfucci/medTimer**, a divergent fork of Florian Fetz’s open-source Android medication reminder app. The fork adds stock forecasting and refill actions, medicine and substance tracking, symptom logging, and new Analysis charts.
 
-![Feature Graphic](fastlane/metadata/android/en-US/images/featureGraphic.png)
+The preview source lives on **`1925-overview-stocks`**. The fork publishes its own debug prereleases from that branch. Upstream store listings distribute the original app. [Fork source](https://github.com/amanfucci/medTimer/tree/1925-overview-stocks) · [Compare with upstream](https://github.com/Futsch1/medTimer/compare/main...amanfucci:medTimer:1925-overview-stocks) · [Upstream MedTimer](https://github.com/Futsch1/medTimer)
 
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-alt="Get it on F-Droid"
-height="80">](https://f-droid.org/packages/com.futsch1.medtimer/)
-[<img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png"
-alt="Get it on IzzyOnDroid"
-height="80">](https://apt.izzysoft.de/fdroid/index/apk/com.futsch1.medtimer)
-[<img src="https://www.openapk.net/images/openapk-badge.png"
-alt="Get it on OpenApk"
-height="80">](https://www.openapk.net/medtimer/com.futsch1.medtimer/)
-[<img src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png"
-alt="Get it on Google Play"
-height="80">](https://play.google.com/store/apps/details?id=com.futsch1.medtimer)
+## Install the fork
 
-Or download the latest APK from
-the [Releases Section](https://github.com/Futsch1/medTimer/releases/latest).
+**Debug preview 6** runs on Android 9 (API 28) or later. Choose the APK for your device.
 
-## Description
+| APK | Variant |
+| --- | --- |
+| [Download FOSS](https://github.com/amanfucci/medTimer/releases/download/overview-stocks-debug-6/MedTimer-foss-debug.apk) | Runs without Google Play Services. |
+| [Download Full](https://github.com/amanfucci/medTimer/releases/download/overview-stocks-debug-6/MedTimer-full-debug.apk) | Includes Google Play Services support for location-based snooze. |
 
-**Med reminders and history with full offline privacy**
+The fork’s debug application ID is `com.futsch1.medtimer.debug`, so it can be installed alongside the upstream store app. The debug signing key changed between previews 5 and 6. To move from preview 5, export a JSON backup with medicines and events before uninstalling it. Install preview 6, then restore the backup. [Preview 6 release notes](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-6) · [All fork releases](https://github.com/amanfucci/medTimer/releases) · [Android app signing](https://developer.android.com/studio/publish/app-signing)
 
-<p>
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="150" />
-  &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="150" />
-  &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="150" />
-  &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="150" />
+## What this fork adds
 
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="150" />
+### Overview and dose history
 
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="150" />
-  &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/7.png" width="150" />
+- Turn on **Settings → Display settings → Sort Overview by taken time** to order taken doses by their recorded time within the selected day. Other entries use their reminder time.
+- Linked history shows the medicine’s current name, icon, and color, including additional doses logged by selecting a medicine. Custom entries and older records without a reliable medicine link keep their saved appearance.
 
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/8.png" width="150" />
-</p>
+[Review and record events](https://github.com/amanfucci/medTimer/blob/1925-overview-stocks/docs/help/review-events.md)
 
-Stay In Control of Your Medications with MedTimer
+### Stocks and refill actions
 
-MedTimer is an open-source medication reminder app designed to help you manage your medications and
-pills effectively and with full control of your sensitive data.
+- The **Stocks** tab shows remaining quantities, estimated daily use, and estimated time to depletion for all medicines in one table. Its chart compares projected stock as a share of each medicine’s current quantity.
+- Forecasts use the next 28 calendar days of active dose reminders. For a variable reminder with no usable scheduled amount, the forecast uses recent taken doses linked to that reminder. The table displays daily use with up to two decimals and time left in whole days.
+- Tap a medicine to refill by its configured amount, set a refill amount, create a low-stock reminder, or enable one with its saved settings.
 
-Flexible & Personalized Reminders:
+[Stock tracking and reminders](https://github.com/amanfucci/medTimer/blob/1925-overview-stocks/docs/help/stock-handling.md)
 
-- Manage unlimited medications with customizable reminders per medication (including simple defaults
-  for daily reminders).
-- Create flexible reminders with breaks and specific days (e.g. for birth control pills).
-- Weekend mode: Delay reminders to a defined time on chosen days.
-- Snooze notifications for later reminders or be reminded repeatedly.
-- Location-based snooze: be re-notified when arriving home after snoozing.
-- Add extra doses on the fly.
-- Create interval based reminders, reminders following each other in intervals or interval reminders
-  constrained with a start and end time per day.
-- Use alarm type reminders to ensure notification even when the device is set to silent mode.
-- Be reminded when the medication stock runs out or the medicine's expiration date has passed.
+### Medicine mode, Substance mode, and compound medicines
 
-Simple & Secure Data Management:
+Open **Medicine → Medicine stock → Tracking mode** and enter the medicine unit, the substances it contains, and each substance’s strength per unit.
 
-- Confirm or dismiss reminders to record medication adherence accurately.
-- Get an overview of past doses in a chart, tabular or calendar view.
-- Export your medication history as a CSV file for easy record-keeping or sharing with healthcare
-  professionals.
-- Backup and restore your medication list as JSON file.
-- Medication stock tracking and out of stock reminders.
-- Tag and filter your medication.
+| Mode | What you enter and see in Overview and Stocks |
+| --- | --- |
+| **Medicine mode** | A count of medicine units, such as pills, capsules, or drops. |
+| **Substance mode** | The measured amount of one substance, such as milligrams. Available for single-substance medicines. |
 
-Privacy & Offline Accessibility:
+Compound medicines use **Medicine mode**. Analysis reports the saved amount of each substance. For example, logging one pill containing 45 mg of substance X takes one pill out of stock and records 45 mg of X in Analysis.
 
-- All data is stored securely on your device, ensuring complete privacy and offline accessibility.
-- No internet connection required – your medication reminders are always available.
+Dose and stock fields with a known unit show it beside the numeric input. This applies to scheduled and linked reminders, additional and variable doses, historical event edits, and stock and refill quantities. Change a configured unit in **Tracking mode**. [Tracking modes and units](https://github.com/amanfucci/medTimer/blob/1925-overview-stocks/docs/help/stock-handling.md#choose-what-to-track)
 
-MedTimer is a free app without adds.
+### Symptoms and daily logging
 
-## Variants
+- Create named symptoms with a custom whole-number scale, such as 0–10. Choose **On demand** for multiple readings or **Once a day with reminder** to get a reminder at a chosen local time.
+- In **Overview**, select a day and tap **Log symptoms**. Readings appear below medication entries. Logging a daily symptom again replaces its latest reading for that day.
+- Archive a symptom to stop its reminders and remove it from the logging list. Its readings remain available in Overview and Analysis. Once a symptom has a reading, its scale stays fixed.
 
-Releases contain two APK flavors: **FOSS**, without Google Play Services, and **full**, with
-Google Play Services. Use **FOSS** for devices without Google Play Services; use **full** for standard Android devices
-that support Google Play Services. The **FOSS**
-variant does not support location based snooze, otherwise, both are identical.
+[Set up and log symptoms](https://github.com/amanfucci/medTimer/blob/1925-overview-stocks/docs/help/symptoms-and-analysis.md)
 
-The **full** variant is available on the Play Store, while the **FOSS** variant is available
-on F-Droid.
+### Analysis and backups
 
-## Documentation
+- **Medication timing** replaces the bar and pie charts. It plots minutes from the scheduled reminder to the recorded intake, with one line per medicine. Negative values show early intakes. The chart uses the reminder’s scheduled day.
+- **Average symptom scores** plots one line per symptom. Both charts scroll through saved history and support daily, weekly, and monthly views. Weekly and monthly symptom averages give each logged day equal weight.
+- **Substance totals** are below the timing chart and follow the selected date range. The event table and calendar are also available.
+- Select **Symptoms** in a manual JSON backup to include symptom definitions and readings. Automatic backups include both. Symptoms use a separate app-private store. Restoring an older backup without a symptom section preserves existing symptom data. A backup with a symptom section replaces that data during restore.
 
-Open the in-app offline [Help guide](docs/help/index.md) for getting started and task-oriented help.
-[More tasks](docs/help/more-tasks.md) index covers additional app features.
+[Read the charts and back up symptoms](https://github.com/amanfucci/medTimer/blob/1925-overview-stocks/docs/help/symptoms-and-analysis.md#read-the-charts)
 
-## Contributing
+## Release history
 
-See the [contributing guide](CONTRIBUTING.md) for details on how to contribute.
+| Debug preview | Main changes |
+| --- | --- |
+| [1](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-1) | Optional taken-time sorting, current medicine appearance for reminder-linked history, and the Stocks tab. |
+| [2](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-2) | Refill and low-stock reminder actions directly from Stocks. |
+| [3](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-3) | Unit and dosage tracking, compound ingredients, per-substance totals, and live appearance for additional doses and identifiable older history. |
+| [4](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-4) | Medicine and Substance mode names, fixed-unit dose entry, and rounded stock estimates. |
+| [5](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-5) | Fixed units across reminder, event, and additional dose editors. |
+| [6](https://github.com/amanfucci/medTimer/releases/tag/overview-stocks-debug-6) | Symptoms, medication timing and symptom charts, and symptom backups. |
 
-If you want to contribute a translation, be welcomed to use
-[Weblate](https://hosted.weblate.org/projects/medtimer/).
+## Other MedTimer features
 
-## Sponsor or support
+MedTimer also supports daily and interval reminders, schedules with breaks or selected days, linked reminders, weekend delays, snoozing, alarm-style notifications, expiration reminders, tags, and CSV and PDF exports of medication history. Medication and symptom records are stored on the device, and reminders, logging, and Analysis work offline. Exports and backups can contain personal health data. [Bundled Help](https://github.com/amanfucci/medTimer/tree/1925-overview-stocks/docs/help)
 
-If you like my work, you can [buy me a coffee](https://www.buymeacoffee.com/futsch1). Note
-however that I will donate all the money I receive from your support to organizations supporting
-open-source or open knowledge, like the Mozilla Foundation, or the Apache Software Foundation or
-Wikimedia.
+## AI assistance
 
-## Dependencies
+OpenAI Codex contributed substantially to this fork. It helped implement the features, write and run tests, prepare documentation including this README, and operate the GitHub Actions and release workflow. The commit history records significant AI contributions with `Co-authored-by: Codex <codex@openai.com>` trailers. Tests and examples used synthetic medication and symptom data. The app computes the stock forecasts and Analysis charts locally from the information recorded on the device. [Preview source and commit history](https://github.com/amanfucci/medTimer/commits/1925-overview-stocks) · [Repository AI guidelines](AGENTS.md#ai-hygiene)
 
-MedTimer uses the following great open source libraries and dependencies:
+## Build and verify
 
-- [Bootstrap icon](https://icons.getbootstrap.com/)
-- [TableView](https://github.com/evrencoskun/TableView)
-- [androidplot](https://github.com/halfhp/androidplot)
-- [SimplyPDF](https://github.com/wwdablu/SimplyPDF)
-- [Mockito](https://github.com/mockito/mockito)
-- [Robolectric](https://github.com/robolectric/robolectric)
-- [Calendar](https://github.com/kizitonwose/Calendar)
-- [IconDialog](https://github.com/maltaisn/icondialoglib)
-- [HSV-Alpha Color Picker for Android](https://github.com/martin-stone/hsv-alpha-color-picker-android)
-- [SVG Health](https://svg.health)
+Check out the preview branch or a release tag. The project uses Kotlin, JDK 21, and the Android SDK specified in the Gradle configuration.
 
-Feature graphics generated using [hotpot.ai](https://hotpot.ai)
+```bash
+git clone --branch 1925-overview-stocks https://github.com/amanfucci/medTimer.git
+cd medTimer
+./gradlew assembleDebug
+./gradlew testFossDebugUnitTest testFullDebugUnitTest
+./gradlew lint
+./gradlew :app:validateHelpGuide
+```
+
+Preview 6 passed GitHub Actions lint, JVM tests, both debug APK builds, and bundled Help validation. The emulator matrix had both passing and failing jobs. The workflow run contains the detailed results. [Preview 6 verification](https://github.com/amanfucci/medTimer/actions/runs/46923992626) · [Fork workflows](https://github.com/amanfucci/medTimer/actions) · [Development guidelines](docs/guidelines/README.md)
+
+## Upstream, credits, and license
+
+Florian Fetz and the upstream contributors created MedTimer. The [upstream repository](https://github.com/Futsch1/medTimer) has the original project documentation and screenshots. Its store builds are available on [F-Droid](https://f-droid.org/packages/com.futsch1.medtimer/), [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/com.futsch1.medtimer), [OpenAPK](https://www.openapk.net/medtimer/com.futsch1.medtimer/), and [Google Play](https://play.google.com/store/apps/details?id=com.futsch1.medtimer).
+
+For the original project, see its [contributing guide](CONTRIBUTING.md), [Weblate translations](https://hosted.weblate.org/projects/medtimer/), and [upstream sponsorship page](https://www.buymeacoffee.com/futsch1).
+
+The inherited feature artwork was generated with [Hotpot.ai](https://hotpot.ai). The project uses libraries including [Vico](https://github.com/patrykandpatrick/vico) for charts and [Kizitonwose Calendar](https://github.com/kizitonwose/Calendar) for calendar views. See the [dependency catalog](gradle/libs.versions.toml) for dependency versions and the [MIT license](LICENSE) for terms and attribution.
