@@ -303,14 +303,15 @@ class ReminderTest : MedTimerTestBase() {
                 it?.status == ReminderEvent.ReminderStatus.TAKEN
             }!!
         }
-        simulatedRemindersRepository.awaitCalculation()
         val nextAfterTaking = takenEvent.processedTimestamp.plusSeconds(interval.inWholeSeconds)
-        assertEquals(
-            nextAfterTaking,
-            simulatedRemindersRepository.simulatedReminders.value
-                .filter { it.scheduledReminder.reminder.id == reminder.id }
-                .minOf { it.scheduledReminder.timestamp }
-        )
+        withTimeout(15.seconds) {
+            simulatedRemindersRepository.awaitCalculation()
+            simulatedRemindersRepository.simulatedReminders.first { reminders ->
+                reminders.asSequence()
+                    .filter { it.scheduledReminder.reminder.id == reminder.id }
+                    .minOfOrNull { it.scheduledReminder.timestamp } == nextAfterTaking
+            }
+        }
 
         val editedTakenTime = takenEvent.processedTimestamp.minusSeconds(30 * 60)
         navigation.toOverview()
