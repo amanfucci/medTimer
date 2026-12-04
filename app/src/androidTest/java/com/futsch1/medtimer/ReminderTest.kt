@@ -380,7 +380,7 @@ class ReminderTest : MedTimerTestBase() {
             if (cycle.shouldHaveInfo) {
                 overview.assertEventTextContains(0, "Test (1/${cycle.consecutiveDays})")
             } else {
-                overview.assertNoEventContains("Test (")
+                overview.assertEventTextContains(0, "Test (1)")
             }
             eventEditor.forEvent(0) {
                 assertNameDoesNotContain("Test (")
