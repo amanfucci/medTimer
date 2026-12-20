@@ -100,6 +100,8 @@ Preview 6 passed GitHub Actions lint, JVM tests, both debug APK builds, and bund
 
 Florian Fetz and the upstream contributors created MedTimer. The [upstream repository](https://github.com/Futsch1/medTimer) has the original project documentation and screenshots. Its store builds are available on [F-Droid](https://f-droid.org/packages/com.futsch1.medtimer/), [IzzyOnDroid](https://apt.izzysoft.de/fdroid/index/apk/com.futsch1.medtimer), [OpenAPK](https://www.openapk.net/medtimer/com.futsch1.medtimer/), and [Google Play](https://play.google.com/store/apps/details?id=com.futsch1.medtimer).
 
+[Alessandro Manfucci (amanfucci)](https://github.com/amanfucci) co-authored the fork’s stock, symptom, and analysis features. [Fork implementation](https://github.com/amanfucci/medTimer/commit/e581af343c5504229ae795442bcf419edbbbf1f0)
+
 For the original project, see its [contributing guide](CONTRIBUTING.md), [Weblate translations](https://hosted.weblate.org/projects/medtimer/), and [upstream sponsorship page](https://www.buymeacoffee.com/futsch1).
 
 The inherited feature artwork was generated with [Hotpot.ai](https://hotpot.ai). The project uses libraries including [Vico](https://github.com/patrykandpatrick/vico) for charts and [Kizitonwose Calendar](https://github.com/kizitonwose/Calendar) for calendar views. See the [dependency catalog](gradle/libs.versions.toml) for dependency versions and the [MIT license](LICENSE) for terms and attribution.
